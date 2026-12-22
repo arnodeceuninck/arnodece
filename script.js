@@ -5,7 +5,7 @@ const root = document.documentElement;
 // Theme: follows the device until you choose
 const system = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : system.matches;
-const showTheme = () => { $('theme').lastElementChild.textContent = isDark() ? 'light' : 'dark'; };
+const showTheme = () => { $('theme').textContent = isDark() ? 'light mode' : 'dark mode'; };
 function toggleTheme() {
   root.dataset.theme = isDark() ? 'light' : 'dark';
   try { localStorage.theme = root.dataset.theme; } catch {}
@@ -13,14 +13,32 @@ function toggleTheme() {
 }
 system.addEventListener('change', showTheme);
 
-// Status line
+// The prompt that man gives to less: page, line and percentage
+const narrow = matchMedia('(max-width: 699px)');
 function showPosition() {
-  const end = root.scrollHeight - innerHeight;
-  const percent = end > 0 ? Math.round(scrollY / end * 100) : 100;
-  $('position').textContent = percent >= 100 ? '(END)' : `${percent}%`;
+  const end = root.scrollHeight - innerHeight, line = Math.floor(scrollY / parseFloat(getComputedStyle(document.body).lineHeight)) + 1;
+  const place = scrollY >= end - 1 ? '(END)' : narrow.matches ? `line ${line}` : `line ${line} ${Math.round(scrollY / end * 100)}% (press q to quit)`;
+  $('status').textContent = `${narrow.matches ? '' : 'Manual page '}arno(7) ${place}`;
 }
 addEventListener('scroll', showPosition, {passive: true});
 addEventListener('resize', showPosition);
+
+// Searching with /, n and N, where the browser has window.find
+let pattern = '';
+function findNext(backwards) {
+  if (!pattern) return void ($('status').textContent = 'No previous regular expression');
+  if (!window.find(pattern, false, backwards, false)) $('status').textContent = 'Pattern not found';
+}
+function closeSearch() { $('search').hidden = true; $('status').hidden = false; $('pattern').blur(); }
+$('search').addEventListener('submit', event => {
+  event.preventDefault();
+  pattern = $('pattern').value || pattern;
+  closeSearch();
+  getSelection().removeAllRanges();
+  findNext(false);
+});
+$('pattern').addEventListener('blur', closeSearch);
+$('pattern').addEventListener('keydown', event => { if (event.key === 'Escape') closeSearch(); });
 
 // Shell. The projects come from the page, so there's only one list to maintain.
 const projects = Object.fromEntries([...document.querySelectorAll('[data-name]')].map(item => [item.dataset.name, {
@@ -29,6 +47,7 @@ const projects = Object.fromEntries([...document.querySelectorAll('[data-name]')
   links: [...item.querySelectorAll('a')],
 }]));
 const names = Object.keys(projects).sort();
+const PROMPT = $('prompt').firstElementChild.textContent;
 const started = Date.now();
 const history = [];
 let position = 0;
@@ -37,79 +56,99 @@ const link = (href, text = href) => Object.assign(document.createElement('a'), {
 const print = (...parts) => $('output').append(...parts, '\n');
 const clean = name => (name || '').replace(/^(\.\/)?(projects\/)?/, '').replace(/\/$/, '');
 
+const missing = (name, file) => `${name}: ${file}: No such file or directory`;
+const files = words => words.filter(word => !word.startsWith('-'));
 const commands = {
-  help: () => print(`Commands that do something:
+  help: () => print(`Start with these:
 
   ls              list the projects
-  cat <project>   what it is
-  open <project>  go there
+  cat radio       read about one
+  open radio      go there
   contact         how to reach me
-  man arno        back to the manual
-  theme           light or dark
-  clear, exit
-
-Others may work too.`),
-  ls: () => print(names.join('  ')),
-  cat(name) {
-    const project = projects[clean(name)];
-    if (!name) return print('cat: which project? Try ls');
-    if (!project) return print(`cat: ${name}: No such file or directory`);
-    print(`${project.title}\n${project.text}`);
-    project.links.forEach(a => print(link(a.href)));
+  man arno        back to the manual`),
+  ls(...words) {
+    const wanted = files(words).filter(word => !['.', '~', './'].includes(word));
+    if (!wanted.length) return print(names.join('  '));
+    wanted.forEach(name => print(projects[clean(name)] ? name : `ls: cannot access '${name}': No such file or directory`));
+  },
+  cat(...words) {
+    if (!files(words).length) return print('cat: which project? Try ls');
+    files(words).forEach(name => {
+      const project = projects[clean(name)];
+      if (!project) return print(missing('cat', name));
+      print(`${project.title}\n${project.text}`);
+      project.links.forEach(a => print(link(a.href)));
+    });
   },
   open(name) {
     const project = projects[clean(name)];
-    if (!project) return print(name ? `open: ${name}: no such project. Try ls` : 'open: which project? Try ls');
-    print('Opening ', link(project.links[0].href), ' ...');
+    if (!project) return print(name ? missing('open', name) : 'open: which project? Try ls');
+    print('Opening ', link(project.links[0].href));
     location.href = project.links[0].href;
   },
   contact: () => document.querySelectorAll('.contact dd a').forEach(a => print(link(a.href, a.href.replace('mailto:', '')))),
-  man: name => !name || name === 'arno' ? leave() : print(`No manual entry for ${name}`),
-  theme: () => { toggleTheme(); print(`The manual is ${isDark() ? 'dark' : 'light'} now.`); },
+  man(...words) {
+    const page = words.at(-1);
+    if (!page) return print("What manual page do you want?\nFor example, try 'man arno'.");
+    if (page === 'arno' && (words.length === 1 || words[0] === '7')) return leave();
+    print(words.length > 1 ? `No manual entry for ${page} in section ${words[0]}` : `No manual entry for ${page}`);
+  },
   clear: () => $('output').replaceChildren(),
   exit: () => leave(),
   whoami: () => print('guest'),
-  id: () => print('uid=1000(guest) gid=1000(guest) groups=1000(guest),27(nosudo)'),
-  pwd: () => print('/home/arno'),
-  cd: () => print('There is only one directory. It is a small site.'),
+  id: () => print('uid=1000(guest) gid=1000(guest) groups=1000(guest)'),
+  pwd: () => print('/home/guest'),
+  cd(name) { if (name && !['~', '.', './', '/home/guest'].includes(name)) print(`bash: cd: ${name}: ${projects[clean(name)] ? 'Not a directory' : 'No such file or directory'}`); },
   echo: (...words) => print(words.join(' ')),
   date: () => print(new Date().toString()),
-  uname: () => print('ArnOS 1.0 (static HTML, no framework)'),
+  hostname: () => print('arnodece'),
+  uname: () => print('Linux'),
   uptime() {
-    const seconds = Math.round((Date.now() - started) / 1000);
-    print(`up ${Math.floor(seconds / 60)} min ${seconds % 60} s, 1 user, load average: 0.00, 0.00, 0.00`);
+    const minutes = Math.floor((Date.now() - started) / 60000);
+    print(` ${new Date().toTimeString().slice(0, 8)} up ${minutes} min,  1 user,  load average: 0.00, 0.00, 0.00`);
   },
-  history: () => print(history.map((line, i) => `${String(i + 1).padStart(4)}  ${line}`).join('\n')),
-  sudo: (...words) => print(words.length ? 'guest is not in the sudoers file. This incident will be reported to /dev/null.' : 'usage: sudo wishful thinking'),
-  rm: (...words) => print(words.some(word => /^-\w*r/.test(word)) ? "rm: it's a static page. Reload and it's back." : 'rm: read-only file system'),
-  ping: host => print(`PING ${host || 'arno'}\nReply from ${host || 'arno'}: time depends on the choir rehearsal`),
-  dig: () => print(';; ANSWER SECTION:\nproblem.    300    IN    CNAME    dns.'),
-  git: () => print(link('https://github.com/arnodeceuninck')),
-  docker: () => print('Cannot connect to the Docker daemon. It is on a different server, busy with playlists and plants.'),
-  vim() { print('You are in vim now. Good luck. (Type :q to leave.)'); $('prompt').firstElementChild.textContent = ':'; inVim = true; },
-  emacs: () => print('emacs: a fine operating system, but this one already boots.'),
+  history: () => print(history.map((line, i) => `${String(i + 1).padStart(5)}  ${line}`).join('\n')),
+  sudo: (...words) => print(words.length ? 'guest is not in the sudoers file.\nThis incident will be reported.' : 'usage: sudo -h | -K | -k | -V'),
+  rm(...words) {
+    const wanted = files(words);
+    if (!wanted.length) return print("rm: missing operand\nTry 'rm --help' for more information.");
+    const recursive = words.some(word => /^-[a-zA-Z]*[rR]/.test(word) || word === '--recursive');
+    const force = words.some(word => /^-[a-zA-Z]*f/.test(word) || word === '--force');
+    wanted.forEach(name => {
+      if (name === '/' && !recursive) print("rm: cannot remove '/': Is a directory");
+      else if (name === '/' && !words.includes('--no-preserve-root')) print("rm: it is dangerous to operate recursively on '/'\nrm: use --no-preserve-root to override this failsafe");
+      else if (name === '/' || projects[clean(name)]) print(`rm: cannot remove '${name}': Read-only file system`);
+      else if (!force) print(`rm: cannot remove '${name}': No such file or directory`);
+    });
+  },
+  docker: () => print('permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock'),
+  vim() { inVim = true; $('prompt').firstElementChild.textContent = ':'; },
 };
 let inVim = false;
-Object.assign(commands, {quit: commands.exit, logout: commands.exit, less: commands.cat, vi: commands.vim, nano: () => print('nano: finally, someone sensible. Still read-only though.'), nslookup: commands.dig});
+Object.assign(commands, {logout: commands.exit, less: commands.cat, vi: commands.vim, 'xdg-open': commands.open});
 
 function run(line) {
-  print(`${$('prompt').firstElementChild.textContent}${inVim ? '' : ' '}${line}`);
   if (inVim) {
-    if (!/^:?(q|q!|wq|wq!|x|qa|qa!)$/.test(line.trim())) return print('E492: Not an editor command. Leaving is :q');
+    const command = line.trim().replace(/^:+/, '');
+    print(`:${command}`);
+    if (!command) return;
+    if (/^(wq?|x|wqa|wa)$/.test(command)) return print('E45: \'readonly\' option is set (add ! to override)');
+    if (!/^(q|qa|quit)!?$/.test(command)) return print(`E492: Not an editor command: ${command}`);
     inVim = false;
-    $('prompt').firstElementChild.textContent = 'arno@home:~$';
-    return print('You got out. Most people reboot.');
+    $('prompt').firstElementChild.textContent = PROMPT;
+    return;
   }
+  print(`${PROMPT} ${line}`);
   const [name, ...words] = line.trim().split(/\s+/);
   if (!name) return;
   history.push(line.trim());
   position = history.length;
   if (Object.hasOwn(commands, name)) commands[name](...words);
-  else print(`${name}: command not found. Try help`);
+  else print(`bash: ${name}: command not found`);
 }
 
 function enter() {
-  if (!$('output').childNodes.length) print("You quit the manual. Not many people get this far.\nType help, or exit to go back.\n");
+  if (!$('output').childNodes.length) print("Type help if you need it, or exit to go back.\n");
   $('shell').showModal();
   $('command').focus();
 }
@@ -140,12 +179,16 @@ $('shell').addEventListener('click', event => { if (event.target === $('shell'))
 
 // Keys of less(1)
 addEventListener('keydown', event => {
-  if (event.ctrlKey || event.metaKey || event.altKey || $('shell').open) return;
-  const step = {j: 60, k: -60, d: innerHeight / 2, u: -innerHeight / 2}[event.key];
+  if (event.ctrlKey || event.metaKey || event.altKey || $('shell').open || event.target === $('pattern')) return;
+  const row = parseFloat(getComputedStyle(document.body).lineHeight), screen = innerHeight - 60;
+  const step = {j: row, e: row, k: -row, y: -row, d: screen / 2, u: -screen / 2, f: screen, b: -screen}[event.key];
   if (step) scrollBy(0, step);
   else if (event.key === 'g') scrollTo(0, 0);
   else if (event.key === 'G') scrollTo(0, root.scrollHeight);
-  else if (event.key === 't') toggleTheme();
+  else if (window.find && event.key === '/') {
+    event.preventDefault();
+    $('status').hidden = true; $('search').hidden = false; $('pattern').value = ''; $('pattern').focus();
+  } else if (window.find && (event.key === 'n' || event.key === 'N')) findNext(event.key === 'N');
   else if (event.key === 'q') { event.preventDefault(); enter(); }
 });
 
