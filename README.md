@@ -10,3 +10,5 @@ My personal site, written as a Unix manual page: `ARNO(1)`.
 There's no build step. To try it locally, run `python3 -m http.server` and open http://localhost:8000. GitHub Pages publishes the `main` branch.
 
 To add a project, copy one of the blocks under Projects in `index.html`. The shell finds it by its `data-name`.
+
+Cloudflare keeps the styles, script and fonts for a few hours. After changing one of them, raise its `?v=` number so visitors get the new version right away.

@@ -1,5 +1,5 @@
-@font-face{font-family:"STIX Two";src:url(stix.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
-@font-face{font-family:"STIX Two";src:url(stix-italic.woff2) format("woff2");font-weight:400 700;font-style:italic;font-display:swap}
+@font-face{font-family:"STIX Two";src:url(stix.woff2?v=2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"STIX Two";src:url(stix-italic.woff2?v=2) format("woff2");font-weight:400 700;font-style:italic;font-display:swap}
 
 /* Typeset like the printed Unix manuals: one Times-like face, bold for what you type,
    italic for what you fill in, and everything hanging from the section headings. */
