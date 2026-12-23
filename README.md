@@ -6,6 +6,7 @@ My personal site, written as a Unix manual page: `arno(7)`.
 - `arno.7`: the same page in roff. Try `man ./arno.7`, or from anywhere `curl -s https://arnodece.com/arno.7 | man -l -`
 - `styles.css`: typeset like the printed Unix manuals, in light and dark
 - `script.js`: the keys of `less(1)`, and a small shell when you press `q`
+- Visits are counted by `countVisits` in `script.js`, on my own server and without cookies. Open https://arnodece.com/#ignore-me once per browser to leave your own out
 - `stix*.woff2`: [STIX Two Text](https://github.com/stipub/stixfonts), under the SIL Open Font License
 
 There's no build step. To try it locally, run `python3 -m http.server` and open http://localhost:8000. GitHub Pages publishes the `main` branch.

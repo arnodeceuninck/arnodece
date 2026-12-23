@@ -192,6 +192,30 @@ addEventListener('keydown', event => {
   else if (event.key === 'q') { event.preventDefault(); enter(); }
 });
 
+// Counts visits on my own server, without cookies. Robots don't move, tap or type, so that tells
+// them from people. Open arnodece.com/#ignore-me once to leave your own visits out.
+function countVisits() {
+  try {
+    if (location.hash === '#ignore-me') localStorage.ignoreMe = 'yes';
+    if (localStorage.ignoreMe) return;
+  } catch {}
+  const send = message => fetch('https://status.arnodece.com/visit', {method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
+    body: JSON.stringify({...message, driven: navigator.webdriver})}).catch(() => {});
+  const signs = ['pointermove', 'touchstart', 'keydown', 'wheel'];
+  const alive = event => {
+    if (!event.isTrusted) return;
+    signs.forEach(name => removeEventListener(name, alive));
+    send({active: true});
+  };
+  send({page: location.pathname, from: document.referrer});
+  signs.forEach(name => addEventListener(name, alive, {passive: true}));
+  addEventListener('click', event => {
+    const a = event.target.closest?.('a[href]');
+    if (a && a.origin !== location.origin) send({link: a.protocol === 'mailto:' ? 'email' : a.host + a.pathname.replace(/\/$/, '')});
+  });
+}
+if (/^(www\.)?arnodece\.com$/.test(location.hostname)) countVisits();
+
 $('theme').addEventListener('click', toggleTheme);
 $('quit').addEventListener('click', enter);
 $('less').hidden = false;
