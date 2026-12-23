@@ -39,6 +39,8 @@ dl{margin:0}
 dt{break-after:avoid}
 dd{margin:0 0 1rem var(--indent);max-width:58ch}
 dd p{margin:0 0 .3rem}
+#projects>h3{margin:1.8rem 0 .8rem;font-weight:400;font-style:italic;font-size:1.15rem;color:var(--soft)}
+#projects>h2+h3{margin-top:0}
 .projects>div{margin-bottom:1.7rem}
 .projects dt{font-size:1.5rem;font-weight:600;line-height:1.25;letter-spacing:-.01em}
 .links{display:flex;flex-wrap:wrap;gap:0 1.5rem}
