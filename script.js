@@ -1,6 +1,7 @@
 // The page works without any of this. It adds the keys of less(1), and a shell for when you quit.
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
+const page = document.body.dataset.page || 'arno(7)', self = page.split('(')[0];
 
 // Theme: follows the device until you choose
 const system = matchMedia('(prefers-color-scheme: dark)');
@@ -18,7 +19,7 @@ const narrow = matchMedia('(max-width: 699px)');
 function showPosition() {
   const end = root.scrollHeight - innerHeight, line = Math.floor(scrollY / parseFloat(getComputedStyle(document.body).lineHeight)) + 1;
   const place = scrollY >= end - 1 ? '(END)' : narrow.matches ? `line ${line}` : `line ${line} ${Math.round(scrollY / end * 100)}% (press q to quit)`;
-  $('status').textContent = `${narrow.matches ? '' : 'Manual page '}arno(7) ${place}`;
+  $('status').textContent = `${narrow.matches ? '' : 'Manual page '}${page} ${place}`;
 }
 addEventListener('scroll', showPosition, {passive: true});
 addEventListener('resize', showPosition);
@@ -45,8 +46,10 @@ const projects = Object.fromEntries([...document.querySelectorAll('[data-name]')
   title: item.querySelector('dt').textContent,
   text: item.querySelector('dd p').textContent,
   links: [...item.querySelectorAll('a')],
+  address: item.querySelector('.address code')?.textContent,
 }]));
 const names = Object.keys(projects).sort();
+const example = names.includes('radio') ? 'radio' : names[0];
 const PROMPT = $('prompt').firstElementChild.textContent;
 const started = Date.now();
 const history = [];
@@ -61,11 +64,11 @@ const files = words => words.filter(word => !word.startsWith('-'));
 const commands = {
   help: () => print(`Start with these:
 
-  ls              list the projects
-  cat radio       read about one
-  open radio      go there
+  ls              list the ${self === 'mcp' ? 'connectors' : 'projects'}
+  ${`cat ${example}`.padEnd(16)}read about one
+  ${`open ${example}`.padEnd(16)}go there
   contact         how to reach me
-  man arno        back to the manual`),
+  ${`man ${self}`.padEnd(16)}back to the manual`),
   ls(...words) {
     const wanted = files(words).filter(word => !['.', '~', './'].includes(word));
     if (!wanted.length) return print(names.join('  '));
@@ -77,6 +80,7 @@ const commands = {
       const project = projects[clean(name)];
       if (!project) return print(missing('cat', name));
       print(`${project.title}\n${project.text}`);
+      if (project.address) print(`Address: ${project.address}`);
       project.links.forEach(a => print(link(a.href)));
     });
   },
@@ -88,10 +92,15 @@ const commands = {
   },
   contact: () => document.querySelectorAll('.contact dd a').forEach(a => print(link(a.href, a.href.replace('mailto:', '')))),
   man(...words) {
-    const page = words.at(-1);
-    if (!page) return print("What manual page do you want?\nFor example, try 'man arno'.");
-    if (page === 'arno' && (words.length === 1 || words[0] === '7')) return leave();
-    print(words.length > 1 ? `No manual entry for ${page} in section ${words[0]}` : `No manual entry for ${page}`);
+    const wanted = words.at(-1), section = words.length > 1 ? words[0] : '';
+    if (!wanted) return print("What manual page do you want?\nFor example, try 'man arno'.");
+    const manuals = {arno: ['7', '/'], mcp: ['1', '/mcp/']};
+    if (Object.hasOwn(manuals, wanted) && (!section || section === manuals[wanted][0])) {
+      if (wanted === self) return leave();
+      location.href = manuals[wanted][1];
+      return;
+    }
+    print(section ? `No manual entry for ${wanted} in section ${section}` : `No manual entry for ${wanted}`);
   },
   clear: () => $('output').replaceChildren(),
   exit: () => leave(),
@@ -215,6 +224,23 @@ function countVisits() {
   });
 }
 if (/^(www\.)?arnodece\.com$/.test(location.hostname)) countVisits();
+
+// Copy the address of a connector
+document.querySelectorAll('.copy').forEach(button => {
+  if (!navigator.clipboard) return;
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    const address = button.closest('dd').querySelector('code');
+    try {
+      await navigator.clipboard.writeText(address.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      getSelection().selectAllChildren(address);
+      button.textContent = 'Selected';
+    }
+    setTimeout(() => { button.textContent = 'Copy address'; }, 2000);
+  });
+});
 
 $('theme').addEventListener('click', toggleTheme);
 $('quit').addEventListener('click', enter);

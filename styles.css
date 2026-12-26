@@ -45,6 +45,13 @@ dd p{margin:0 0 .3rem}
 .projects dt{font-size:1.5rem;font-weight:600;line-height:1.25;letter-spacing:-.01em}
 .links{display:flex;flex-wrap:wrap;gap:0 1.5rem}
 .links a{padding:.25rem 0}
+.ask{font-style:italic;color:var(--soft)}
+.address code{font:.8em/1.5 var(--mono);overflow-wrap:anywhere}
+.copy{font:inherit;color:var(--link);background:none;border:0;padding:.25rem 0;min-width:6.4rem;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;cursor:pointer}
+.copy[hidden]{display:none}
+.copy:hover{text-decoration-thickness:2px}
+ol{margin:0 0 .8em;padding-left:1.3em;max-width:62ch}
+ol li{margin:0 0 .3rem;text-wrap:pretty}
 .cv>div{margin-bottom:1rem}
 .cv dt{color:var(--soft)}
 .cv dd{margin:0}
@@ -65,6 +72,7 @@ dd p{margin:0 0 .3rem}
 }
 @media(max-width:699px){
   .running span:nth-child(2){display:none}
+  .address code{font-size:.72em}
 }
 
 /* The status line of less(1) */

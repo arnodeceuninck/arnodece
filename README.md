@@ -3,6 +3,7 @@
 My personal site, written as a Unix manual page: `arno(7)`.
 
 - `index.html`: all the content
+- `mcp/index.html`: the page about the connectors for Claude, `mcp(1)`. It shares the styles and script
 - `arno.7`: the same page in roff. Try `man ./arno.7`, or from anywhere `curl -s https://arnodece.com/arno.7 | man -l -`
 - `styles.css`: typeset like the printed Unix manuals, in light and dark
 - `script.js`: the keys of `less(1)`, and a small shell when you press `q`
@@ -13,4 +14,4 @@ There's no build step. To try it locally, run `python3 -m http.server` and open 
 
 To add a project, copy one of the blocks under Projects in `index.html`, in the group where it fits. The shell finds it by its `data-name`. Add it to `arno.7` too.
 
-Cloudflare keeps the styles, script and fonts for a few hours. After changing one of them, raise its `?v=` number so visitors get the new version right away.
+Cloudflare keeps the styles, script and fonts for a few hours. After changing one of them, raise its `?v=` number so visitors get the new version right away. Do that in both pages.
