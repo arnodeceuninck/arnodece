@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connectors for Claude, by Arno Deceuninck</title>
-<meta name="description" content="Free connectors that let Claude use your own Homebox, Grocy, wishlist or employee discounts. Add an address, sign in and ask.">
+<title>Connectors for Claude: Homebox, Grocy and more (MCP servers)</title>
+<meta name="description" content="Free connectors that let Claude use your own Homebox, Grocy, wishlist or employee discounts. Add the address of the MCP server, sign in and ask.">
 <meta property="og:title" content="Connectors for Claude">
-<meta property="og:description" content="Free connectors that let Claude use your own Homebox, Grocy, wishlist or employee discounts. Add an address, sign in and ask.">
+<meta property="og:description" content="Free connectors that let Claude use your own Homebox, Grocy, wishlist or employee discounts. Add the address of the MCP server, sign in and ask.">
 <meta property="og:url" content="https://arnodece.com/mcp/">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://arnodece.com/mcp/">
@@ -29,6 +29,7 @@
 <section>
   <h2>Description</h2>
   <p>With a connector, Claude can look things up in an app you already use, and change them when you ask. <a href="/">Arno</a> built these for himself. They're free, and you can use them with your own account.</p>
+  <p>The technical name is MCP server: MCP, the Model Context Protocol, is how an assistant talks to other apps.</p>
 </section>
 
 <section id="connect">
@@ -63,7 +64,7 @@
         <p>Find, add and move the things you keep track of in Homebox, with photos. It works with your own Homebox, version 0.26 or newer, if that has an https address on the internet.</p>
         <p class="ask">“Where did I leave the drill?”</p>
         <p class="address"><code>https://homebox-mcp.arnodece.com/mcp</code></p>
-        <p class="links"><button type="button" class="copy" hidden aria-label="Copy the address of Homebox">Copy address</button> <a href="https://homebox.software/">About Homebox</a></p>
+        <p class="links"><button type="button" class="copy" hidden aria-label="Copy the address of Homebox">Copy address</button> <a href="https://homebox-mcp.arnodece.com/">More questions to ask</a> <a href="https://homebox.software/">About Homebox</a></p>
       </dd>
     </div>
     <div data-name="grocy">
@@ -72,7 +73,7 @@
         <p>Keep the food in your Grocy up to date, and see what to eat first. It works with your own Grocy, version 4 or newer, if that has an https address on the internet.</p>
         <p class="ask">“What do I need to eat this week?”</p>
         <p class="address"><code>https://grocy-mcp.arnodece.com/mcp</code></p>
-        <p class="links"><button type="button" class="copy" hidden aria-label="Copy the address of Grocy">Copy address</button> <a href="https://grocy.info/">About Grocy</a></p>
+        <p class="links"><button type="button" class="copy" hidden aria-label="Copy the address of Grocy">Copy address</button> <a href="https://grocy-mcp.arnodece.com/">More questions to ask</a> <a href="https://grocy.info/">About Grocy</a></p>
       </dd>
     </div>
   </dl>
@@ -84,7 +85,7 @@
         <p>Search the discounts in your company's Benefits at Work portal, and read how to use them. You sign in with your own account there. The offers are only for staff, so don't share them.</p>
         <p class="ask">“Is there a discount on running shoes?”</p>
         <p class="address"><code>https://benefits-mcp.arnodece.com/mcp</code></p>
-        <p class="links"><button type="button" class="copy" hidden aria-label="Copy the address of Benefits at Work">Copy address</button> <a href="https://benefits-mcp.arnodece.com/">benefits-mcp.arnodece.com</a></p>
+        <p class="links"><button type="button" class="copy" hidden aria-label="Copy the address of Benefits at Work">Copy address</button> <a href="https://benefits-mcp.arnodece.com/">More questions to ask</a></p>
       </dd>
     </div>
     <div data-name="flexplan">
@@ -93,7 +94,7 @@
         <p>For Arno's colleagues. Search the flex plan shop at Vanden Borre and check which products you can order together. It can't order anything. You sign in with your personal flex plan link.</p>
         <p class="ask">“Which laptop could I get, and can I add a monitor?”</p>
         <p class="address"><code>https://flexplan-mcp.arnodece.com/mcp</code></p>
-        <p class="links"><button type="button" class="copy" hidden aria-label="Copy the address of Flex plan">Copy address</button> <a href="https://flexplan-mcp.arnodece.com/">flexplan-mcp.arnodece.com</a></p>
+        <p class="links"><button type="button" class="copy" hidden aria-label="Copy the address of Flex plan">Copy address</button> <a href="https://flexplan-mcp.arnodece.com/">More questions to ask</a></p>
       </dd>
     </div>
   </dl>
@@ -104,11 +105,12 @@
   <p>The connectors run on Arno's own server at home. Claude never sees your password or key, only what it looks up for you.</p>
   <p>Gifts is Arno's own app, so its connector doesn't need to keep your login. The others have to sign in for you, so they keep your login or key, encrypted. A stolen copy of the server's files isn't enough to read it. The server itself does use it while you're active, so only connect if you trust Arno with that.</p>
   <p>To stop, ask Claude to use the connector's <b>forget me</b> tool, which deletes your login right away. For Homebox and Grocy, delete the key there as well. Connections that aren't used for 60 days are deleted.</p>
+  <p>Arno can see how many people are connected and how often each tool is used, but never who used it or what they asked.</p>
 </section>
 
 <section>
   <h2>Caveats</h2>
-  <p>These are hobby projects, made by one person. They aren't made or checked by Anthropic, Homebox, Grocy, Benefits at Work, Vanden Borre or any employer. The server can be down, and an app can change and break its connector.</p>
+  <p>These are hobby projects, made by one person. They aren't made or checked by Anthropic, Homebox, Grocy, Benefits at Work, Vanden Borre or any employer. The server can be down (<a href="https://status.arnodece.com/#connectors">how it's doing now</a>), and an app can change and break its connector.</p>
 </section>
 
 <section id="contact">

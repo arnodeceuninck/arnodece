@@ -4,6 +4,7 @@ My personal site, written as a Unix manual page: `arno(7)`.
 
 - `index.html`: all the content
 - `mcp/index.html`: the page about the connectors for Claude, `mcp(1)`. It shares the styles and script
+- `sitemap.xml`, `robots.txt`: for search engines. Add new pages to the sitemap
 - `arno.7`: the same page in roff. Try `man ./arno.7`, or from anywhere `curl -s https://arnodece.com/arno.7 | man -l -`
 - `styles.css`: typeset like the printed Unix manuals, in light and dark
 - `script.js`: the keys of `less(1)`, and a small shell when you press `q`
